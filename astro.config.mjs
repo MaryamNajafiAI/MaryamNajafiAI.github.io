@@ -5,7 +5,11 @@ import remarkBreaks from 'remark-breaks';
 
 export default defineConfig({
   site: 'https://maryamnajafiai.github.io',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !/\/writing\/(fa|en)\/|\/thanks\/|\/404/.test(page),
+    }),
+  ],
   markdown: {
     remarkPlugins: [remarkBreaks],
   },

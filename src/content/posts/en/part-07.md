@@ -5,7 +5,7 @@ slug: "part-07"
 date: "2026-11-21"
 chapter: "rag"
 series: "From Research to Production"
-title: "Conflicting sources and abstention in RAG: a system that doubts itself"
+title: "Conflicting sources in RAG: a system that doubts itself"
 summary: "⚖️ Document A says the loan cap is 300 million and document B says 500. How should a RAG system say, bravely and without hallucinating, \"the sources contradict each other\"?"
 tags: ["ResearchToProduction", "NLP", "RAG", "Hallucination", "Abstention", "LLMOps"]
 ---

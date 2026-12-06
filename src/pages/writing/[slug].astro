@@ -18,11 +18,24 @@ const fa = pair.fa;
 const en = pair.en;
 const FaContent = fa.Content;
 const EnContent = en?.Content;
-const title = en ? `${fa.meta.title} | ${en.meta.title}` : fa.meta.title;
+const title = en ? en.meta.title : fa.meta.title;
 const description = en?.meta.summary ?? fa.meta.summary;
+const postLd = [
+  {
+    '@type': 'BlogPosting',
+    headline: title,
+    alternativeHeadline: fa.meta.title,
+    datePublished: pair.date,
+    inLanguage: en ? ['fa', 'en'] : ['fa'],
+    author: { '@id': new URL('/#person', Astro.site).toString() },
+    isPartOf: { '@type': 'CreativeWorkSeries', name: `${SERIES.en.name} (${SERIES.fa.name})` },
+    keywords: (en?.meta.tags ?? fa.meta.tags ?? []).join(', '),
+    url: new URL(`/writing/${pair.slug}/`, Astro.site).toString(),
+  },
+];
 ---
 
-<Base title={`${title} · Part ${pair.part}`} description={description} ogType="article">
+<Base title={title} rawTitle description={description} ogType="article" extraLd={postLd}>
   <article class="article" data-lang="fa">
     <header class="a-head">
       <div class="container narrow">
@@ -60,7 +73,7 @@ const description = en?.meta.summary ?? fa.meta.summary;
       {
         en && EnContent && (
           <section class="panel" id="panel-en" role="tabpanel" aria-labelledby="tab-en" lang="en" dir="ltr">
-            <h1 class="a-title">{en.meta.title}</h1>
+            <h2 class="a-title">{en.meta.title}</h2>
             <div class="a-meta">
               <span>
                 <Icon name="calendar" /> {formatDate(en.meta.date, 'en')}

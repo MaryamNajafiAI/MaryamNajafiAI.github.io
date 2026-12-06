@@ -10,18 +10,28 @@ interface Props {
   dir?: 'ltr' | 'rtl';
   ogType?: 'website' | 'article';
   alternate?: { lang: string; href: string }[];
+  rawTitle?: boolean;
+  noindex?: boolean;
+  extraLd?: Record<string, unknown>[];
 }
 
 const {
   title,
-  description = `${profile.name}: ${profile.role}. ${profile.tagline}`,
+  description: rawDescription = profile.seo,
   lang = 'en',
   dir = 'ltr',
   ogType = 'website',
   alternate = [],
+  rawTitle = false,
+  noindex = false,
+  extraLd = [],
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
+// Search engines show about 155 characters; cut longer text at a word boundary.
+const clamp = (s: string, n = 155) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;:.\s]+$/, '') + '…');
+const description = clamp(rawDescription);
+const fullTitle = title ? (rawTitle ? title : `${title} · ${profile.name}`) : `${profile.name} · ${profile.role}`;
+const ogAlt = `${profile.name}, ${profile.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
 const path = Astro.url.pathname.replace(/\/+$/, '/') || '/';
@@ -36,21 +46,34 @@ const nav = [
 const isCurrent = (href: string) => !href.includes('#') && (path === href || path.startsWith(href));
 
 const sameAs = [profile.links.scholar, profile.links.orcid, profile.links.linkedin, profile.links.github, profile.links.acl];
-const jsonLd = {
-  '@context': 'https://schema.org',
+const person = {
   '@type': 'Person',
+  '@id': new URL('/#person', Astro.site).toString(),
   name: profile.name,
   alternateName: profile.nameFa,
   jobTitle: profile.role,
+  description: profile.seo,
   url: Astro.site?.toString(),
-  affiliation: { '@type': 'CollegeOrUniversity', name: 'University of Limerick' },
+  email: profile.email ? `mailto:${profile.email}` : undefined,
+  address: { '@type': 'PostalAddress', addressLocality: 'Limerick', addressCountry: 'IE' },
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'University of Limerick', url: 'https://www.ul.ie' },
   alumniOf: [
     { '@type': 'CollegeOrUniversity', name: 'Malek Ashtar University of Technology' },
     { '@type': 'CollegeOrUniversity', name: 'Buein Zahra Technical University' },
   ],
-  knowsAbout: ['Large language models', 'Continual learning', 'Parameter-efficient fine-tuning', 'LoRA', 'Retrieval-augmented generation', 'Multi-agent systems', 'Natural language processing'],
+  knowsAbout: ['Agentic AI', 'Multi-agent systems', 'LLM agents', 'Retrieval-augmented generation', 'GraphRAG', 'Large language models', 'Continual learning', 'Parameter-efficient fine-tuning', 'LoRA', 'AI consulting', 'Natural language processing'],
   knowsLanguage: ['en', 'fa', 'tr'],
   sameAs,
+};
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    path === '/'
+      ? { '@type': 'ProfilePage', '@id': canonical.toString(), url: canonical.toString(), name: fullTitle, mainEntity: { '@id': person['@id'] } }
+      : { '@type': 'WebPage', '@id': canonical.toString(), url: canonical.toString(), name: fullTitle, about: { '@id': person['@id'] } },
+    person,
+    ...extraLd,
+  ],
 };
 ---
 
@@ -62,23 +85,30 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     {alternate.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site)} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#f8f7f3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#090c15" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111b1d" media="(prefers-color-scheme: dark)" />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content={lang === 'fa' ? 'fa_IR' : 'en_IE'} />
     <meta property="og:site_name" content={profile.name} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 

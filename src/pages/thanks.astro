@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 ---
 
-<Base title="Message sent" description="Thank you for your message.">
+<Base title="Message sent" description="Thank you for your message." noindex>
   <section class="section">
     <div class="container" style="text-align: center; max-width: 640px;">
       <span class="eyebrow">Message sent</span>
@@ -14,6 +14,3 @@ import Icon from '../components/Icon.astro';
   </section>
 </Base>
 
-<script is:inline>
-  document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
-</script>

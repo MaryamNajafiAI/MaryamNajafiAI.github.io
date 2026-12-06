@@ -72,7 +72,10 @@ import { ongoing, completed } from '../data/projects';
               ))
             }
           </ul>
-          <a class="more" href="/cv/">Full CV <Icon name="arrow" /></a>
+          <div class="more-row">
+            <a class="more" href="/cv/">Full CV <Icon name="arrow" /></a>
+            <a class="more" href="/Maryam_Najafi_CV.pdf" download>Download PDF <Icon name="file" /></a>
+          </div>
         </div>
 
         <div class="panel" id="p-pubs" role="tabpanel" aria-labelledby="t-pubs" hidden>
@@ -307,6 +310,11 @@ import { ongoing, completed } from '../data/projects';
     font-style: normal;
     color: var(--gold-ink);
     font-weight: 550;
+  }
+  .more-row {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
   }
   .more {
     display: inline-flex;

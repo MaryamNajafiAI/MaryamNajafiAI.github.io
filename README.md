@@ -63,3 +63,13 @@ npm run build    # static site in dist/
 ```
 
 To publish automatically on every push instead, move `deploy/github-actions-workflow.yml` to `.github/workflows/deploy.yml` and set Pages to "GitHub Actions". Pushing a workflow file needs a token with the `workflow` scope (`gh auth refresh -s workflow`).
+
+## Checks
+
+```bash
+python3 tools/audit.py dist     # SEO and link check of the built site (expects TOTAL ISSUES: 0)
+python3 tools/contrast.py       # colour contrast of the light and dark themes (expects 0 failures)
+python3 tools/make_images.py    # regenerates the link-preview image and the app icon
+```
+
+`public/Maryam_Najafi_CV.pdf` is the public CV (no phone number). The full CV with the phone number stays in `~/Desktop/CV`.

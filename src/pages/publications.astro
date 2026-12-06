@@ -10,6 +10,28 @@ const journals = publications.filter((p) => p.type === 'journal');
 const confs = publications.filter((p) => p.type === 'conference');
 const firsts = publications.filter((p) => p.award).length;
 
+// Structured data so search engines can list each paper.
+const pubLd = [
+  {
+    '@type': 'ItemList',
+    name: 'Publications by Maryam Najafi',
+    itemListElement: [...publications].map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'ScholarlyArticle',
+        headline: p.title,
+        name: p.title,
+        datePublished: String(p.year),
+        author: p.authors.map((a) => ({ '@type': 'Person', name: a })),
+        isPartOf: { '@type': p.type === 'journal' ? 'Periodical' : 'PublicationEvent', name: p.venue },
+        url: p.links[0]?.url,
+        ...(p.links.find((l) => l.label === 'DOI') ? { identifier: p.links.find((l) => l.label === 'DOI')!.url } : {}),
+      },
+    })),
+  },
+];
+
 const groups = [
   { key: 'J', title: 'Journal articles', items: journals },
   { key: 'C', title: 'Conference & shared-task papers', items: confs },
@@ -17,7 +39,7 @@ const groups = [
 ].filter((g) => g.items.length > 0);
 ---
 
-<Base title="Publications" description="Publications by Maryam Najafi: a lead-author Q1 review of parameter-efficient fine-tuning in Artificial Intelligence Review, and peer-reviewed papers at SemEval and PAN @ CLEF, including two first places.">
+<Base title="Publications" description="Publications by Maryam Najafi: a lead-author Q1 review of LoRA and parameter-efficient fine-tuning, and SemEval and PAN @ CLEF papers with two first places." extraLd={pubLd}>
   <PageHero
     eyebrow="Publications"
     title="Publications"

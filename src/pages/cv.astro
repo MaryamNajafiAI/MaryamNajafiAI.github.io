@@ -15,18 +15,21 @@ const achievements = [
 const courseList = teaching.map((c) => `${c.code} ${c.title}`).join(', ');
 ---
 
-<Base title="CV" description="Curriculum vitae of Maryam Najafi, senior AI researcher and technical lead: LLM agents, enterprise RAG and continual learning.">
+<Base title="CV" description="CV of Maryam Najafi, senior agentic AI researcher, technical lead and AI consultant: LLM agents, enterprise RAG and continual learning for LLMs.">
   <div class="container cv-wrap">
     <div class="cv-bar no-print">
       <span class="eyebrow">Curriculum vitae</span>
-      <button class="btn primary" type="button" onclick="window.print()"><Icon name="print" /> Print or save as PDF</button>
+      <div class="cv-actions">
+        <a class="btn primary" href="/Maryam_Najafi_CV.pdf" download><Icon name="file" /> Download PDF</a>
+        <button class="btn" type="button" onclick="window.print()"><Icon name="print" /> Print</button>
+      </div>
     </div>
 
     <article class="cv">
       <header class="cv-head">
         <div>
           <h1>{profile.name}</h1>
-          <p class="cv-role">{profile.role}</p>
+          <p class="cv-role">{profile.headline}</p>
           <p class="cv-focus">Agentic & multi-agent AI · Enterprise RAG · AI consulting · Continual learning for LLMs</p>
         </div>
         <ul class="cv-contact">
@@ -212,6 +215,11 @@ const courseList = teaching.map((c) => `${c.code} ${c.title}`).join(', ');
     max-width: 920px;
     padding-top: 40px;
     padding-bottom: 40px;
+  }
+  .cv-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .cv-bar {
     display: flex;

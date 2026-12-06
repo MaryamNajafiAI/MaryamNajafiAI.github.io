@@ -18,6 +18,8 @@ export const profile = {
     orcid: 'https://orcid.org/0000-0001-5025-2044',
     acl: 'https://aclanthology.org/people/maryam-najafi/',
   },
+  // Short description for search engines and link previews (keep under 160 characters).
+  seo: 'Maryam Najafi: senior agentic AI researcher, technical lead and AI consultant. LLM agents, enterprise RAG and continual learning for LLMs.',
   tagline:
     'I design agentic AI systems that hold up in production, advise organisations on building them, and research how language models and agents can keep learning without forgetting.',
   intro: [

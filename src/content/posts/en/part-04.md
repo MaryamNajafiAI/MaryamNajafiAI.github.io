@@ -5,7 +5,7 @@ slug: "part-04"
 date: "2026-11-14"
 chapter: "rag"
 series: "From Research to Production"
-title: "Enterprise RAG pipeline: seven steps from parsing to access control"
+title: "Enterprise RAG: seven steps from parsing to access control"
 summary: "📚 On 50 PDFs, the RAG demo was excellent. On the organization's 100,000 real documents, recall collapsed, and the culprit was not the language model; it was data that had been broken before it reached the model."
 tags: ["ResearchToProduction", "NLP", "RAG", "PersianNLP", "DocumentAI", "EnterpriseAI", "HybridSearch", "Reranking", "InformationRetrieval"]
 ---
