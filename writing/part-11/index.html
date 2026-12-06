@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From function calling to MCP: getting agent tool design right</title><meta name="description" content="To improve its AI agent, Vercel's engineering team removed 80% of the agent's tools instead of adding new features!"><meta name="author" content="Maryam Najafi"><link rel="canonical" href="https://maryamnajafiai.github.io/writing/part-11/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#f7f6f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111b1d" media="(prefers-color-scheme: dark)"><meta property="og:type" content="article"><meta property="og:title" content="From function calling to MCP: getting agent tool design right"><meta property="og:description" content="To improve its AI agent, Vercel's engineering team removed 80% of the agent's tools instead of adding new features!"><meta property="og:url" content="https://maryamnajafiai.github.io/writing/part-11/"><meta property="og:image" content="https://maryamnajafiai.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Maryam Najafi, Senior Agentic AI Researcher &amp; Technical Lead"><meta property="og:locale" content="en_IE"><meta property="og:site_name" content="Maryam Najafi"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="From function calling to MCP: getting agent tool design right"><meta name="twitter:description" content="To improve its AI agent, Vercel's engineering team removed 80% of the agent's tools instead of adding new features!"><meta name="twitter:image" content="https://maryamnajafiai.github.io/og.png"><meta name="twitter:image:alt" content="Maryam Najafi, Senior Agentic AI Researcher &amp; Technical Lead"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://maryamnajafiai.github.io/writing/part-11/","url":"https://maryamnajafiai.github.io/writing/part-11/","name":"From function calling to MCP: getting agent tool design right","about":{"@id":"https://maryamnajafiai.github.io/#person"}},{"@type":"Person","@id":"https://maryamnajafiai.github.io/#person","name":"Maryam Najafi","alternateName":"مریم نجفی","jobTitle":"Senior Agentic AI Researcher & Technical Lead","description":"Maryam Najafi: senior agentic AI researcher, technical lead and AI consultant. LLM agents, enterprise RAG and continual learning for LLMs.","url":"https://maryamnajafiai.github.io/","email":"mailto:najafi.maryam@ul.ie","address":{"@type":"PostalAddress","addressLocality":"Limerick","addressCountry":"IE"},"affiliation":{"@type":"CollegeOrUniversity","name":"University of Limerick","url":"https://www.ul.ie"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Malek Ashtar University of Technology"},{"@type":"CollegeOrUniversity","name":"Buein Zahra Technical University"}],"knowsAbout":["Agentic AI","Multi-agent systems","LLM agents","Retrieval-augmented generation","GraphRAG","Large language models","Continual learning","Parameter-efficient fine-tuning","LoRA","AI consulting","Natural language processing"],"knowsLanguage":["en","fa","tr"],"sameAs":["https://scholar.google.com/citations?user=puRlOcwAAAAJ&hl=en","https://orcid.org/0000-0001-5025-2044","https://www.linkedin.com/in/maryaminj","https://github.com/MaryamNajafiAI","https://aclanthology.org/people/maryam-najafi/"]},{"@type":"BlogPosting","headline":"From function calling to MCP: getting agent tool design right","alternativeHeadline":"از Function Calling تا MCP: طراحی درست ابزار برای Agent","datePublished":"2026-11-30","inLanguage":["fa","en"],"author":{"@id":"https://maryamnajafiai.github.io/#person"},"isPartOf":{"@type":"CreativeWorkSeries","name":"From Research to Production (از ریسرچ تا پروداکشن)"},"keywords":"ResearchToProduction, MCP, AIEngineering, AIAgents, FunctionCalling, SystemDesign","url":"https://maryamnajafiai.github.io/writing/part-11/"}]}</script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/Base.DyWHFanE.css"><style>.article[data-astro-cid-7mn2gw7j][data-lang=fa] #panel-en[data-astro-cid-7mn2gw7j],.article[data-astro-cid-7mn2gw7j][data-lang=en] #panel-fa[data-astro-cid-7mn2gw7j],.article[data-astro-cid-7mn2gw7j][data-lang=fa] .l-en[data-astro-cid-7mn2gw7j],.article[data-astro-cid-7mn2gw7j][data-lang=en] .l-fa[data-astro-cid-7mn2gw7j]{display:none!important}.a-head[data-astro-cid-7mn2gw7j]{background:radial-gradient(80% 120% at 50% 0%, var(--aqua-soft), transparent 70%);margin-bottom:36px;padding:52px 0 0}.back[data-astro-cid-7mn2gw7j]{color:var(--muted);font-size:14px}.back[data-astro-cid-7mn2gw7j]:hover{color:var(--accent)}.series[data-astro-cid-7mn2gw7j]{flex-wrap:wrap;align-items:center;gap:8px 12px;margin:22px 0;font-size:14px;display:flex}.s-name[data-astro-cid-7mn2gw7j]{color:var(--accent);font-weight:600}.s-part[data-astro-cid-7mn2gw7j],.s-ch[data-astro-cid-7mn2gw7j]{border:1px solid var(--line-2);color:var(--muted);border-radius:999px;padding:2px 10px;font-size:13px}.s-ch[data-astro-cid-7mn2gw7j]{border-color:var(--aqua-line);background:var(--aqua-soft);color:var(--ink)}.tabbar[data-astro-cid-7mn2gw7j]{z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:66px}.tabs[data-astro-cid-7mn2gw7j]{gap:4px;display:flex}.tabs[data-astro-cid-7mn2gw7j] button[data-astro-cid-7mn2gw7j]{font:inherit;color:var(--muted);cursor:pointer;background:0 0;border:0;border-bottom:3px solid #0000;padding:12px 18px 11px;font-size:15px;font-weight:600}.tabs[data-astro-cid-7mn2gw7j] button[data-astro-cid-7mn2gw7j].fa{font-family:var(--font-fa)}.tabs[data-astro-cid-7mn2gw7j] button[data-astro-cid-7mn2gw7j][aria-selected=true]{color:var(--ink);border-bottom-color:var(--aqua)}.tabs[data-astro-cid-7mn2gw7j] button[data-astro-cid-7mn2gw7j]:hover{color:var(--ink)}.panel[data-astro-cid-7mn2gw7j]{padding-top:8px}.panel[data-astro-cid-7mn2gw7j][lang=fa]{font-family:var(--font-fa)}.a-title[data-astro-cid-7mn2gw7j]{font-family:var(--font-serif);letter-spacing:-.02em;font-size:clamp(30px,4.4vw,44px);font-weight:500;line-height:1.18}.panel[data-astro-cid-7mn2gw7j][lang=fa] .a-title[data-astro-cid-7mn2gw7j]{font-family:var(--font-fa);letter-spacing:0;font-weight:800;line-height:1.6}.a-meta[data-astro-cid-7mn2gw7j]{color:var(--muted);flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px;font-size:14.5px;display:flex}.a-meta[data-astro-cid-7mn2gw7j] span[data-astro-cid-7mn2gw7j]{align-items:center;gap:6px;display:inline-flex}.a-meta[data-astro-cid-7mn2gw7j] svg{width:15px;height:15px}.note[data-astro-cid-7mn2gw7j]{border-bottom:1px solid var(--line);color:var(--muted);margin:14px 0 34px;padding-bottom:26px;font-size:13.5px;font-style:italic}.a-tags[data-astro-cid-7mn2gw7j]{margin:36px 0 0}.pn[data-astro-cid-7mn2gw7j]{grid-template-columns:1fr 1fr;gap:14px;margin:44px 0 20px;display:grid}.pn-item[data-astro-cid-7mn2gw7j]{flex-direction:column;gap:6px;padding:18px 20px;display:flex}.pn-item[data-astro-cid-7mn2gw7j].end{text-align:end}.pn-lbl[data-astro-cid-7mn2gw7j]{color:var(--muted);font-size:13px}.pn-title[data-astro-cid-7mn2gw7j]{font-weight:600;line-height:1.55}.cta[data-astro-cid-7mn2gw7j]{background:var(--bg-2);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;margin:8px 0 20px;display:flex}.cta[data-astro-cid-7mn2gw7j] p[data-astro-cid-7mn2gw7j]{color:var(--ink-2);max-width:460px;margin:0}@media (width<=640px){.pn[data-astro-cid-7mn2gw7j]{grid-template-columns:1fr}}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><nav class="container nav" aria-label="Main" dir="ltr"><a href="/" class="brand" aria-label="Maryam Najafi, home"><span class="brand-mark">MN</span><span class="brand-name">Maryam Najafi</span></a><ul class="nav-links" id="nav-links"><li><a href="/cv/">CV</a></li><li><a href="/publications/">Publications</a></li><li><a href="/projects/">Projects</a></li><li><a href="/writing/" aria-current="page">Writing</a></li><li><a href="/teaching/">Teaching</a></li></ul><div class="nav-actions"><button class="chat-btn" id="contact-open" type="button" aria-haspopup="dialog" aria-controls="contact-dialog" title="Contact me"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.2 11.6h.01M12 11.6h.01M15.8 11.6h.01" stroke-width="2.6"/></svg><span>Contact me</span></button><button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light or dark theme"><svg class="theme-light-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="theme-dark-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></nav></header><main id="main"><article class="article" data-lang="fa" data-astro-cid-7mn2gw7j><header class="a-head" data-astro-cid-7mn2gw7j><div class="container narrow" data-astro-cid-7mn2gw7j><a class="back" href="/writing/" data-astro-cid-7mn2gw7j>← All parts · <span lang="fa" class="fa" data-astro-cid-7mn2gw7j>همه‌ی قسمت‌ها</span></a><div class="series" data-astro-cid-7mn2gw7j><span class="s-name" data-astro-cid-7mn2gw7j>From Research to Production · <span lang="fa" class="fa" data-astro-cid-7mn2gw7j>از ریسرچ تا پروداکشن</span></span><span class="s-part" data-astro-cid-7mn2gw7j>Part 11 · <span lang="fa" class="fa" data-astro-cid-7mn2gw7j>قسمت ۱۱</span></span><span class="s-ch l-fa fa" lang="fa" dir="rtl" data-astro-cid-7mn2gw7j>Agentها و ابزارها</span><span class="s-ch l-en" data-astro-cid-7mn2gw7j>Agents &amp; tools</span></div></div><div class="tabbar" data-astro-cid-7mn2gw7j><div class="container narrow" data-astro-cid-7mn2gw7j><div class="tabs" role="tablist" aria-label="Language · زبان" data-astro-cid-7mn2gw7j><button role="tab" id="tab-fa" aria-controls="panel-fa" aria-selected="true" data-lang="fa" lang="fa" class="fa" data-astro-cid-7mn2gw7j>فارسی</button><button role="tab" id="tab-en" aria-controls="panel-en" aria-selected="false" data-lang="en" data-astro-cid-7mn2gw7j>English</button></div></div></div></header><div class="container narrow" data-astro-cid-7mn2gw7j><section class="panel" id="panel-fa" role="tabpanel" aria-labelledby="tab-fa" lang="fa" dir="rtl" data-astro-cid-7mn2gw7j><h1 class="a-title" data-astro-cid-7mn2gw7j>از Function Calling تا MCP: طراحی درست ابزار برای Agent</h1><div class="a-meta" data-astro-cid-7mn2gw7j><span data-astro-cid-7mn2gw7j><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> ۹ آذر ۱۴۰۵</span><span data-astro-cid-7mn2gw7j>۵ دقیقه مطالعه</span><span data-astro-cid-7mn2gw7j>نوشته‌ی مریم نجفی</span></div><p class="note" data-astro-cid-7mn2gw7j>این متن اول در لینکدین منتشر شده. جزئیات و منابعی که اونجا در کامنت‌ها اومده بود، اینجا پایین همین صفحه است.</p><div class="prose" dir="rtl" data-astro-cid-7mn2gw7j><p>تیم مهندسی Vercel برای بهتر کردن AI Agent خودش، به‌جای اضافه کردن قابلیت جدید، ۸۰٪ ابزارهاش رو حذف کرد!</p>
+<p>نتیجه روی پنج پرس‌وجوی آزمایشی:<br>
+• سرعت: ۳٫۵ برابر<br>
+• مصرف توکن: ۳۷٪ کمتر<br>
+• موفقیت: از ۴ به ۵ پرس‌وجو</p>
+<p>شاید مشکل Agent شما هم کمبود ابزار نباشه؛ طراحی اشتباه ابزارها باشه.</p>
+<p>در قسمت ۱۰ دیدیم کِی واقعاً به Agent نیاز داریم. حالا فرض کنید Agent بازگشت وجه آماده‌ست و باید به چهار سیستم وصل بشه: دیتابیس سفارش‌ها، درگاه پرداخت، ایمیل و CRM. مدیر هم می‌گه همین ابزارها رو برای Agent پشتیبانی و Agent انبار می‌خواد.</p>
+<p>یعنی ۳ اپلیکیشن × ۴ سیستم = ۱۲ اتصال اختصاصی که باید جدا ساخته و نگهداری بشن.</p>
+<p>برای اینکه ببینیم این مشکل چطور حل می‌شه، اول باید فرق سه مفهوم رو بدونیم:</p>
+<p>🔹 لایه‌ی API: رابط ارتباط با سرویس؛ مثلاً دریافت اطلاعات سفارش.<br>
+🔹 لایه‌ی Function Calling: مدل اسم تابع و پارامترهاش رو پیشنهاد می‌ده؛ اجرای تابع با نرم‌افزار شماست.<br>
+🔹 لایه‌ی MCP: پروتکلی استاندارد که اپلیکیشن‌های هوش مصنوعی از طریقش ابزارها و داده‌های سرویس‌های مختلف رو کشف و استفاده می‌کنن.</p>
+<p>با MCP، هر سیستم یک بار پشت یک Server قرار می‌گیره و هر اپلیکیشن یک بار وصل می‌شه. پس در حالت ایده‌آل، تعداد پیاده‌سازی‌ها از M×N به M+N می‌رسه؛ در مثال ما از ۱۲ به ۷. البته اگر فقط یک اپلیکیشن و چند تابع داخلی دارید، همون Function Calling ممکنه کافی باشه.</p>
+<p>ولی وصل شدن تازه اول ماجراست. اشتباه رایج بعد از انتخاب MCP اینه که هر Endpoint رو یک Tool کنیم؛ مثلاً برای بررسی مرجوعی شش ابزار بسازیم: get_customer، get_orders، get_payment، get_refund، get_policy و calculate_refund.</p>
+<p>نتیجه؟ مدل باید خودش ابزار، ترتیب اجرا و پارامترهای هر مرحله رو انتخاب کنه، درحالی‌که بیشتر این مسیر از قبل مشخصه. هر انتخاب اضافه، یک فرصت اضافه برای خطاست؛ همون درسی که آزمایش Vercel هم نشون داد.</p>
+<p>اینجاست که فرق API Design با Agent Tool Design مهم می‌شه.</p>
+<p>🎯 چهار تکنیک برای طراحی بهتر ابزارها، براساس توصیه‌های مهندسی Anthropic، OpenAI و اصول امنیتی OWASP:</p>
+<p>۱. ابزار هدف‌محور (Task-oriented)<br>
+به‌جای شش ابزار پراکنده، یک ابزار بسازید: get_refund_eligibility(order_id). نرم‌افزار سفارش، پرداخت و قوانین رو بررسی کنه و فقط نتیجه رو به مدل بده.</p>
+<p>۲. دستور منفی (Negative Instructions)<br>
+در توضیح ابزار بگید کِی نباید انتخاب بشه؛ مثلاً لغو سفارش برای سفارش ارسال‌شده نیست. محدودیت واقعی رو هم در کد بذارید.</p>
+<p>۳. خطای قابل‌اصلاح (Self-correcting Responses)<br>
+به‌جای Error 400 مبهم، علت خطا و پارامتر درست رو برگردونید تا مدل بتونه درخواستش رو اصلاح کنه.</p>
+<p>۴. جدا کردن خواندن و نوشتن (Separate Read &#x26; Write)<br>
+ابزار بررسی مرجوعی نباید اختیار انتقال پول داشته باشه؛ همون Blast Radius قسمت ۱۰.</p>
+<p>در نهایت، پروتکل MCP نحوه‌ی اتصال ابزارها رو استاندارد می‌کنه، نه کیفیت طراحی یا امنیتشون رو. پس قبل از خرید مدل قوی‌تر، ابزارهای Agent رو بازطراحی کنید؛ شاید دارید مدل رو مجبور می‌کنید کاری رو بکنه که یک تابع Python به‌سادگی انجامش می‌ده.</p>
+<p>⏭ قسمت بعد: دو خروجی JSON با فیلدهای کاملاً یکسان، اما دقتی به‌شدت متفاوت! چرا حتی ترتیب فیلدها می‌تونه روی قدرت استدلال مدل اثر بذاره؟</p>
+<h2 id="-جزئیات-و-مثالها">💬 جزئیات و مثال‌ها</h2>
+<p><strong>🔐 اگه MCP رو به Production می‌برید، این شش نکته رو جدی بگیرید:</strong></p>
+<p>۱. اجرای محلی (Local MCP): در اتصال stdio، دسترسی Process سرور به فایل‌ها، شبکه و Environment Variables رو محدود کنید.</p>
+<p>۲. اتصال راه دور (Remote MCP): در Streamable HTTP از HTTPS، مجوزدهی درست و بررسی Audience توکن استفاده کنید.</p>
+<p>۳. انتقال مستقیم توکن (Token Passthrough): توکنی که MCP Server دریافت می‌کنه رو مستقیم به سرویس‌های دیگه پاس ندید؛ هر سرویس باید توکن خودش رو بگیره.</p>
+<p>۴. ثابت نگه داشتن نسخه (Version Pinning): نسخه و Hash پکیج رو قفل کنید و هر تغییر در کد، وابستگی‌ها یا تعریف ابزار رو بازبینی کنید.</p>
+<p>۵. حداقل دسترسی (Least Privilege): هر ابزار فقط به همون چیزی دسترسی داشته باشه که لازم داره. برچسب readOnlyHint رو خود Server اعلام می‌کنه و تضمین امنیتی نیست.</p>
+<p>۶. پایش (Monitoring): فراخوانی ابزارها، عملیات حساس و مقصد انتقال داده رو ثبت کنید؛ بدون ثبت Credentialها و اطلاعات شخصی.</p>
+<p>⚠️ و نکته‌ی آخر: امنیت تک‌تک ابزارها، امنیت ترکیبشون رو تضمین نمی‌کنه. اگر یک ابزار به داده‌ی خصوصی دسترسی داره و ابزار دیگه می‌تونه چیزی رو عمومی منتشر کنه، یک Indirect Prompt Injection کافیه تا داده از اولی به دومی نشت کنه. حمله‌های Tool Poisoning و Rug Pull هم یادآوری می‌کنن که توضیحات ابزار و داده‌ی برگشتیش قابل‌اعتماد نیستن.</p>
+<h2 id="-منابع">📎 منابع</h2>
+<p><strong>📚 منابع اصلی قسمت ۱۱:</strong></p>
+<p>🔹 از Anthropic، Writing Effective Tools for Agents: <a href="https://www.anthropic.com/research/writing-tools-for-agents">https://www.anthropic.com/research/writing-tools-for-agents</a></p>
+<p>🔹 از OpenAI، Function Calling Best Practices: <a href="https://developers.openai.com/api/docs/guides/function-calling">https://developers.openai.com/api/docs/guides/function-calling</a></p>
+<p>🔹 از OWASP، MCP Security Cheat Sheet: <a href="https://cheatsheetseries.owasp.org/cheatsheets/MCP%5C_Security%5C_Cheat%5C_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/MCP\_Security\_Cheat\_Sheet.html</a></p>
+<p>مخصوصاً مقاله‌ی Anthropic ارزش خوندن کامل رو داره؛ بخش زیادی از تکنیک‌های این پست مستقیماً از همین گزارش مهندسی اومده.</p>
+<p><strong>📎 منابع دیگه:</strong><br>
+🔹 از Vercel، We removed 80% of our agent’s tools: <a href="https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools">https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools</a><br>
+<strong>🔹 معرفی MCP از Anthropic: <a href="https://www.anthropic.com/news/model-context-protocol">https://www.anthropic.com/news/model-context-protocol</a></strong></p></div><div class="a-tags tags" data-astro-cid-7mn2gw7j><span class="chip" data-astro-cid-7mn2gw7j><bdi data-astro-cid-7mn2gw7j>#از_ریسرچ_تا_پروداکشن</bdi></span><span class="chip" data-astro-cid-7mn2gw7j><bdi data-astro-cid-7mn2gw7j>#MCP</bdi></span><span class="chip" data-astro-cid-7mn2gw7j><bdi data-astro-cid-7mn2gw7j>#AIEngineering</bdi></span><span class="chip" data-astro-cid-7mn2gw7j><bdi data-astro-cid-7mn2gw7j>#AIAgents</bdi></span><span class="chip" data-astro-cid-7mn2gw7j><bdi data-astro-cid-7mn2gw7j>#FunctionCalling</bdi></span><span class="chip" data-astro-cid-7mn2gw7j><bdi data-astro-cid-7mn2gw7j>#SystemDesign</bdi></span></div></section><section class="panel" id="panel-en" role="tabpanel" aria-labelledby="tab-en" lang="en" dir="ltr" data-astro-cid-7mn2gw7j><h2 class="a-title" data-astro-cid-7mn2gw7j>From function calling to MCP: getting agent tool design right</h2><div class="a-meta" data-astro-cid-7mn2gw7j><span data-astro-cid-7mn2gw7j><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> 30 Nov 2026</span><span data-astro-cid-7mn2gw7j>4 min read</span><span data-astro-cid-7mn2gw7j>By Maryam Najafi</span></div><p class="note" data-astro-cid-7mn2gw7j>Translated from the original Persian post on LinkedIn. Where the text mentions comments, see the Details and Sources sections below.</p><div class="prose" data-astro-cid-7mn2gw7j><p>To improve its AI agent, Vercel’s engineering team removed 80% of the agent’s tools instead of adding new features!</p>
+<p>The results on five test queries:<br>
+• Speed: 3.5x faster<br>
+• Token usage: 37% lower<br>
+• Successful queries: from 4 to 5</p>
+<p>Your agent’s problem may not be a lack of tools either; it may be badly designed tools.</p>
+<p>In Part 10, we saw when we really need an agent. Now suppose the refund agent is ready and has to connect to four systems: the orders database, the payment gateway, email and the CRM. Your manager also says the support agent and the warehouse agent need these same tools.</p>
+<p>That means 3 applications × 4 systems = 12 custom integrations that have to be built and maintained separately.</p>
+<p>To see how this problem is solved, we first need to know the difference between three concepts:</p>
+<p>🔹 API layer: the interface for communicating with a service, for example fetching order details.<br>
+🔹 Function calling layer: the model proposes the function name and its parameters; your software executes the function.<br>
+🔹 MCP layer: a standard protocol through which AI applications discover and use the tools and data of different services.</p>
+<p>With MCP, each system is put behind a server once, and each application connects once. So, ideally, the number of implementations drops from M×N to M+N: in our example, from 12 to 7. Of course, if you only have one application and a few internal functions, plain function calling may be enough.</p>
+<p>But connecting is only the beginning. A common mistake after choosing MCP is turning every endpoint into a tool; for example, building six tools to check a return: get_customer, get_orders, get_payment, get_refund, get_policy and calculate_refund.</p>
+<p>The result? The model has to choose the tool, the execution order and the parameters of each step by itself, even though most of this path is known in advance. Every extra choice is an extra chance for error, the same lesson Vercel’s experiment showed.</p>
+<p>This is where the difference between API design and agent tool design starts to matter.</p>
+<p>🎯 Four techniques for better tool design, based on engineering recommendations from Anthropic and OpenAI and OWASP’s security principles:</p>
+<ol>
+<li>
+<p>Task-oriented tools<br>
+Instead of six scattered tools, build one: get_refund_eligibility(order_id). Let your software check the order, the payment and the rules, and give the model only the result.</p>
+</li>
+<li>
+<p>Negative instructions<br>
+In the tool description, say when it should not be chosen; for example, order cancellation is not for orders that have already shipped. Put the actual restriction in code as well.</p>
+</li>
+<li>
+<p>Self-correcting responses<br>
+Instead of a vague Error 400, return the cause of the error and the correct parameter so the model can fix its request.</p>
+</li>
+<li>
+<p>Separate reads from writes<br>
+The tool that checks returns should not have the authority to transfer money: the same blast radius from Part 10.</p>
+</li>
+</ol>
+<p>In the end, the MCP protocol standardizes how tools are connected, not the quality of their design or their security. So before buying a stronger model, redesign your agent’s tools; you may be forcing the model to do something a Python function can easily do.</p>
+<p>⏭ Next part: Two JSON outputs with exactly the same fields, but very different accuracy! Why can even the order of the fields affect the model’s reasoning ability?</p>
+<h2 id="-details-and-examples">💬 Details and examples</h2>
+<p><strong>🔐 If you are taking MCP to production, take these six points seriously:</strong></p>
+<ol>
+<li>
+<p>Local MCP: With a stdio connection, restrict the server process’s access to files, the network and environment variables.</p>
+</li>
+<li>
+<p>Remote MCP: With Streamable HTTP, use HTTPS, proper authorization and token audience validation.</p>
+</li>
+<li>
+<p>Token passthrough: Do not pass the token the MCP server receives directly on to other services; each service must get its own token.</p>
+</li>
+<li>
+<p>Version pinning: Lock the package version and hash, and review every change to the code, dependencies or tool definitions.</p>
+</li>
+<li>
+<p>Least privilege: Each tool should have access only to what it needs. The readOnlyHint annotation is declared by the server itself and is not a security guarantee.</p>
+</li>
+<li>
+<p>Monitoring: Log tool calls, sensitive operations and where data is sent, without logging credentials or personal information.</p>
+</li>
+</ol>
+<p>⚠️ And one last point: the security of each individual tool does not guarantee the security of their combination. If one tool has access to private data and another can publish something publicly, a single indirect prompt injection is enough for data to leak from the first to the second. Tool poisoning and rug pull attacks are also a reminder that a tool’s description and the data it returns cannot be trusted.</p>
+<h2 id="-sources">📎 Sources</h2>
+<p><strong>📚 Main sources for Part 11:</strong></p>
+<p>🔹 Anthropic, Writing Effective Tools for Agents: <a href="https://www.anthropic.com/research/writing-tools-for-agents">https://www.anthropic.com/research/writing-tools-for-agents</a></p>
+<p>🔹 OpenAI, Function Calling Best Practices: <a href="https://developers.openai.com/api/docs/guides/function-calling">https://developers.openai.com/api/docs/guides/function-calling</a></p>
+<p>🔹 OWASP, MCP Security Cheat Sheet: <a href="https://cheatsheetseries.owasp.org/cheatsheets/MCP%5C_Security%5C_Cheat%5C_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/MCP\_Security\_Cheat\_Sheet.html</a></p>
+<p>The Anthropic article in particular is worth reading in full; many of the techniques in this post come directly from that engineering report.</p>
+<p><strong>📎 Other sources:</strong><br>
+🔹 Vercel, We removed 80% of our agent’s tools: <a href="https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools">https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools</a><br>
+🔹 Anthropic’s introduction to MCP: <a href="https://www.anthropic.com/news/model-context-protocol">https://www.anthropic.com/news/model-context-protocol</a></p></div><div class="a-tags tags" data-astro-cid-7mn2gw7j><span class="chip" data-astro-cid-7mn2gw7j>#ResearchToProduction</span><span class="chip" data-astro-cid-7mn2gw7j>#MCP</span><span class="chip" data-astro-cid-7mn2gw7j>#AIEngineering</span><span class="chip" data-astro-cid-7mn2gw7j>#AIAgents</span><span class="chip" data-astro-cid-7mn2gw7j>#FunctionCalling</span><span class="chip" data-astro-cid-7mn2gw7j>#SystemDesign</span></div></section><nav class="pn" aria-label="More parts" data-astro-cid-7mn2gw7j><a class="card hover pn-item" href="/writing/part-10/" data-astro-cid-7mn2gw7j><span class="pn-lbl" data-astro-cid-7mn2gw7j><span class="l-en" data-astro-cid-7mn2gw7j>← Previous</span><span class="l-fa fa" lang="fa" data-astro-cid-7mn2gw7j>قسمت قبل</span></span><span class="pn-title l-fa fa" lang="fa" dir="rtl" data-astro-cid-7mn2gw7j>اصلاً چند Agent لازم داریم؟ از Automation تا Multi-Agent</span><span class="pn-title l-en" data-astro-cid-7mn2gw7j>How many agents do we really need? From automation to multi-agent</span></a><a class="card hover pn-item end" href="/writing/part-12/" data-astro-cid-7mn2gw7j><span class="pn-lbl" data-astro-cid-7mn2gw7j><span class="l-en" data-astro-cid-7mn2gw7j>Next →</span><span class="l-fa fa" lang="fa" data-astro-cid-7mn2gw7j>قسمت بعد</span></span><span class="pn-title l-fa fa" lang="fa" dir="rtl" data-astro-cid-7mn2gw7j>Schema Engineering: وقتی ترتیب فیلدها دقت مدل رو عوض می‌کنه</span><span class="pn-title l-en" data-astro-cid-7mn2gw7j>Schema engineering: when JSON field order changes model accuracy</span></a></nav><div class="cta card" data-astro-cid-7mn2gw7j><p class="l-fa fa" lang="fa" dir="rtl" data-astro-cid-7mn2gw7j>قسمت‌های تازه اول در لینکدین منتشر می‌شن. اگه سوال یا تجربه‌ای دارید، زیر پست همون قسمت بنویسید.</p><p class="l-en" data-astro-cid-7mn2gw7j>New parts appear first on LinkedIn, in Persian. Questions and production stories are welcome in the comments there.</p><a class="btn primary" href="https://www.linkedin.com/in/maryaminj" target="_blank" rel="noopener" data-astro-cid-7mn2gw7j><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> <span class="l-en" data-astro-cid-7mn2gw7j>Follow on LinkedIn</span><span class="l-fa fa" lang="fa" data-astro-cid-7mn2gw7j>دنبال کردن در لینکدین</span></a></div></div></article></main><dialog class="contact-dialog" id="contact-dialog" aria-labelledby="cd-title" dir="ltr"><div class="cd"><div class="cd-head"><div><span class="eyebrow">Contact me</span><h2 id="cd-title">Send me a message</h2><p>For advice on LLM agents and retrieval systems, research collaborations, or a talk. You can attach a file of up to 10 MB.</p></div><button class="icon-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="cd-body"><form class="cd-form" id="contact-form" action="https://formsubmit.co/najafi.maryam@ul.ie" data-ajax="https://formsubmit.co/ajax/najafi.maryam@ul.ie" data-email="najafi.maryam@ul.ie" method="POST" enctype="multipart/form-data"><input type="hidden" name="_subject" value="New message from maryamnajafiai.github.io"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="https://maryamnajafiai.github.io/thanks/"><input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="row2"><label><span>Name</span><input type="text" name="name" required autocomplete="name"></label><label><span>Email</span><input type="email" name="email" required autocomplete="email"></label></div><label><span>Message</span><textarea name="message" rows="5" required></textarea></label><label><span>Attachment <em>(optional, up to 10 MB)</em></span><input type="file" name="attachment" id="cf-file" accept=".pdf,.doc,.docx,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.zip"></label><p class="cf-error" id="cf-error" role="alert" hidden>The file is larger than 10 MB. Please attach a smaller file or send a link instead.</p><p class="cf-status" id="cf-status" role="status" aria-live="polite" hidden></p><button class="btn primary send" type="submit"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></svg> <span class="send-label">Send message</span></button></form><ul class="cd-channels" aria-label="Other ways to reach me"><li><a href="mailto:najafi.maryam@ul.ie"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><b>Email</b>najafi.maryam@ul.ie</span></a></li><li><a href="https://www.linkedin.com/in/maryaminj" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span><b>LinkedIn</b>maryaminj</span></a></li><li><a href="https://scholar.google.com/citations?user=puRlOcwAAAAJ&amp;hl=en" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.84 3.94A8.98 8.98 0 0 1 12 9.9c2.92 0 5.52 1.39 7.16 3.54L24 9.5z"/></svg><span><b>Google Scholar</b>Publications</span></a></li><li><a href="https://orcid.org/0000-0001-5025-2044" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM7.4 17.6H5.8V7.4h1.6zM6.6 6.5a1 1 0 1 1 0-2.1 1 1 0 0 1 0 2.1zm3 1h3.8c3.1 0 5.2 2.2 5.2 5s-2.1 5.1-5.2 5.1H9.6zm1.6 1.4v7.2h2.2c2.3 0 3.6-1.6 3.6-3.6s-1.3-3.6-3.7-3.6z"/></svg><span><b>ORCID</b>0000-0001-5025-2044</span></a></li><li><a href="https://github.com/MaryamNajafiAI" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span><b>GitHub</b>MaryamNajafiAI</span></a></li><li class="static"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>Location</b>Limerick, Ireland</span></li></ul></div></div></dialog><footer class="site-footer" dir="ltr"><div class="container footer-row"><div><div style="color: var(--ink); font-weight: 600; margin-bottom: 4px;">Maryam Najafi</div><div>Senior Agentic AI Researcher &amp; Technical Lead · Limerick, Ireland</div></div><div class="socials"><a href="https://scholar.google.com/citations?user=puRlOcwAAAAJ&amp;hl=en" aria-label="Google Scholar" rel="me noopener" target="_blank"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.84 3.94A8.98 8.98 0 0 1 12 9.9c2.92 0 5.52 1.39 7.16 3.54L24 9.5z"/></svg></a><a href="https://orcid.org/0000-0001-5025-2044" aria-label="ORCID" rel="me noopener" target="_blank"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM7.4 17.6H5.8V7.4h1.6zM6.6 6.5a1 1 0 1 1 0-2.1 1 1 0 0 1 0 2.1zm3 1h3.8c3.1 0 5.2 2.2 5.2 5s-2.1 5.1-5.2 5.1H9.6zm1.6 1.4v7.2h2.2c2.3 0 3.6-1.6 3.6-3.6s-1.3-3.6-3.7-3.6z"/></svg></a><a href="https://www.linkedin.com/in/maryaminj" aria-label="LinkedIn" rel="me noopener" target="_blank"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a><a href="https://github.com/MaryamNajafiAI" aria-label="GitHub" rel="me noopener" target="_blank"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a><a href="mailto:najafi.maryam@ul.ie" aria-label="Email"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a></div></div><div class="container" style="margin-top: 22px; font-size: 13px;">© 2026 Maryam Najafi</div></footer><script>
+      (function () {
+        var dlg = document.getElementById('contact-dialog');
+        var openBtn = document.getElementById('contact-open');
+        function openContact() {
+          if (!dlg) return;
+          if (typeof dlg.showModal === 'function') {
+            if (!dlg.open) dlg.showModal();
+          } else {
+            dlg.setAttribute('open', '');
+          }
+          var first = dlg.querySelector('input[name="name"]');
+          if (first) setTimeout(function () { first.focus(); }, 50);
+        }
+        function closeContact() {
+          if (!dlg) return;
+          if (typeof dlg.close === 'function') dlg.close();
+          else dlg.removeAttribute('open');
+          if (location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search);
+        }
+        if (openBtn) openBtn.addEventListener('click', openContact);
+        if (dlg) {
+          dlg.addEventListener('click', function (e) {
+            if (e.target === dlg) closeContact();
+          });
+          dlg.querySelectorAll('[data-close]').forEach(function (b) {
+            b.addEventListener('click', closeContact);
+          });
+        }
+        document.querySelectorAll('a[href="#contact"], a[href="/#contact"]').forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            openContact();
+          });
+        });
+        if (location.hash === '#contact') openContact();
+        window.addEventListener('hashchange', function () {
+          if (location.hash === '#contact') openContact();
+        });
+        var file = document.getElementById('cf-file');
+        var err = document.getElementById('cf-error');
+        var form = document.getElementById('contact-form');
+        function tooBig() {
+          return file && file.files && file.files[0] && file.files[0].size > 10 * 1024 * 1024;
+        }
+        if (file) file.addEventListener('change', function () { if (err) err.hidden = !tooBig(); });
+        var statusEl = document.getElementById('cf-status');
+        var sendBtn = form ? form.querySelector('button[type="submit"]') : null;
+        var sendLabel = sendBtn ? sendBtn.querySelector('.send-label') : null;
+        function setSending(on) {
+          if (!sendBtn) return;
+          sendBtn.disabled = on;
+          if (sendLabel) sendLabel.textContent = on ? 'Sending…' : 'Send message';
+        }
+        function showStatus(kind, text, withEmail) {
+          if (!statusEl) return;
+          statusEl.className = 'cf-status ' + kind;
+          statusEl.textContent = text;
+          var email = form && form.getAttribute('data-email');
+          if (withEmail && email) {
+            statusEl.appendChild(document.createTextNode(' Please email me directly at '));
+            var a = document.createElement('a');
+            a.href = 'mailto:' + email;
+            a.textContent = email;
+            statusEl.appendChild(a);
+            statusEl.appendChild(document.createTextNode('.'));
+          }
+          statusEl.hidden = false;
+        }
+        if (openBtn) openBtn.addEventListener('click', function () { if (statusEl) statusEl.hidden = true; });
+        window.addEventListener('pageshow', function () { setSending(false); });
+        if (form) form.addEventListener('submit', function (e) {
+          if (tooBig()) { e.preventDefault(); if (err) err.hidden = false; return; }
+          if (statusEl) statusEl.hidden = true;
+          var endpoint = form.getAttribute('data-ajax');
+          var hasFile = file && file.files && file.files.length > 0;
+          setSending(true);
+          // Attachments go through the normal form post (the browser leaves the page);
+          // plain messages are sent in place so the visitor gets an answer here.
+          if (hasFile || !window.fetch || !window.FormData || !endpoint) return;
+          e.preventDefault();
+          var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+          fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+            .then(function (r) {
+              return r.json().catch(function () { return { success: r.ok ? 'true' : 'false' }; });
+            })
+            .then(function (data) {
+              var ok = data && (data.success === true || data.success === 'true');
+              if (ok) {
+                showStatus('ok', 'Thank you, your message has been sent. I will get back to you soon.', false);
+                form.reset();
+                setTimeout(function () { closeContact(); if (statusEl) statusEl.hidden = true; }, 3000);
+              } else {
+                showStatus('error', 'Your message could not be sent. ' + (data && data.message ? data.message : ''), true);
+              }
+            })
+            .catch(function () {
+              showStatus('error', 'Your message could not be sent: the mail service did not respond.', true);
+            })
+            .then(function () { clearTimeout(timer); setSending(false); });
+        });
+      })();
+      (function () {
+        var root = document.documentElement;
+        var btn = document.getElementById('theme-toggle');
+        if (btn)
+          btn.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('theme', next);
+            } catch (e) {}
+          });
+        var menu = document.getElementById('menu-toggle');
+        var links = document.getElementById('nav-links');
+        if (menu && links)
+          menu.addEventListener('click', function () {
+            var open = links.classList.toggle('open');
+            menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        var header = document.querySelector('.site-header');
+        var onScroll = function () {
+          if (header) header.classList.toggle('scrolled', window.scrollY > 8);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        var els = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (e) {
+                if (e.isIntersecting) {
+                  e.target.classList.add('in');
+                  io.unobserve(e.target);
+                }
+              });
+            },
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
+          );
+          els.forEach(function (el) {
+            io.observe(el);
+          });
+        } else {
+          els.forEach(function (el) {
+            el.classList.add('in');
+          });
+        }
+      })();
+    </script></body></html><script type="module">var e=document.querySelector(`.article`),t=document.querySelectorAll(`.tabs [role="tab"]`),n=Array.from(t).map(e=>e.dataset.lang),r=(r,i=!1)=>{if(e&&n.includes(r)){e.dataset.lang=r,t.forEach(e=>e.setAttribute(`aria-selected`,String(e.dataset.lang===r)));try{localStorage.setItem(`writing-lang`,r)}catch{}i&&history.replaceState(null,``,`#${r}`)}};t.forEach(e=>e.addEventListener(`click`,()=>{r(e.dataset.lang,!0),window.scrollTo({top:Math.min(window.scrollY,document.querySelector(`.tabbar`).offsetTop),behavior:`auto`})}));var i=location.hash.replace(`#`,``),a=null;try{a=localStorage.getItem(`writing-lang`)}catch{}r(i===`en`||i===`fa`?i:a??`fa`);</script>
