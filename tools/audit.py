@@ -30,7 +30,7 @@ class P(HTMLParser):
 pages = []
 for root, _, files in os.walk(DIST):
     for f in files:
-        if f.endswith('.html'):
+        if f.endswith('.html') and not f.startswith('google'):  # skip search-engine verification files
             pages.append(os.path.join(root, f))
 
 issues = {k: [] for k in ['no_description', 'description_too_long(>160)', 'title_too_long(>65)', 'no_og_image_alt', 'h1_not_one', 'no_jsonld', 'img_without_alt', 'broken_internal_link', 'indexable_utility_page']}
