@@ -66,9 +66,9 @@ export const ongoing: Project[] = [
     year: '2026',
   },
   {
-    title: 'GraphRAG agents for agricultural finance',
-    line: 'Agentic retrieval over a firm’s documents, databases and knowledge graph, with answers that cite their sources.',
-    area: 'Agentic AI · GraphRAG',
+    title: 'Agentic assistant over an 80 GB financial warehouse',
+    line: 'Text-to-SQL, retrieval and a knowledge graph over 112 tables and hundreds of millions of rows; it answers only when independent queries agree.',
+    area: 'Agentic AI · Text-to-SQL',
     status: 'In progress',
     year: '2026',
   },

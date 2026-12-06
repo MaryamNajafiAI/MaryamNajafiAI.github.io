@@ -23,13 +23,13 @@ export const experience: Job[] = [
     place: 'Limerick, Ireland · Hybrid',
     period: 'Aug 2026 – Present',
     kind: 'industry',
-    roles: [{ title: 'Big Data Analyst (contract)', period: 'Aug 2026 – Present' }],
-    summary: 'Applied AI engagement on the firm’s finance data, from data foundations to a production-grade assistant.',
+    roles: [{ title: 'Agentic AI Consultant (contract)', period: 'Aug 2026 – Present' }],
+    summary: 'Leading an agentic AI assistant that answers business questions directly from the firm’s financial data warehouse.',
     points: [
-      'Designing and delivering a retrieval-augmented assistant that answers staff questions in plain English, grounded in the firm’s internal finance documents.',
-      'Built the SQL data foundations behind reporting and the assistant’s knowledge base.',
-      'Set up accuracy and source-grounding evaluation that every release passes before it reaches business users.',
-      'Lead author of a dataset paper on 25 million double-entry transactions from Irish farms, now under review.',
+      'Leading the design and build of an agentic text-to-SQL assistant over a SQL Server warehouse of 112 tables, more than 80 GB and hundreds of millions of rows of financial records.',
+      'The agent plans its queries, writes and checks its own SQL, and reports a figure only when two independent query paths agree; otherwise it declines.',
+      'Combines text-to-SQL with retrieval over the firm’s documents and a knowledge graph built from the data’s relationships.',
+      'Runs on self-hosted open-weight models, so confidential client records are never sent to external AI services; every release passes accuracy and grounding tests first.',
     ],
   },
   {
@@ -183,7 +183,7 @@ export const news = [
   },
   {
     date: 'Aug 2026',
-    text: 'Started an applied AI engagement with Ifac: a retrieval-augmented assistant over finance documents.',
+    text: 'Started leading an agentic text-to-SQL assistant over Ifac’s 80 GB financial data warehouse.',
   },
   {
     date: 'Jul 2026',

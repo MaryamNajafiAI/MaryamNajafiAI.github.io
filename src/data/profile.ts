@@ -25,7 +25,7 @@ export const profile = {
   intro: [
     'I am a senior agentic AI researcher, technical lead and AI consultant with more than eight years in NLP and language models.',
     'At Part AI Research Center I led the technical team behind Danabot, a conversational AI platform for banking and healthcare clients, for two and a half years: I turned client needs into scoped LLM programmes, set the research and engineering plan, and mentored the engineers who delivered multi-agent assistants, retrieval-augmented chatbots and bilingual language services.',
-    'Today I combine doctoral research at the University of Limerick, on how LLMs and agents keep learning without forgetting, with agentic AI work for industry on finance data, and I teach machine learning and database systems at UL.',
+    'Today I combine doctoral research at the University of Limerick, on how LLMs and agents keep learning without forgetting, with leading an agentic text-to-SQL assistant over an 80 GB financial data warehouse for Ifac, and I teach machine learning and database systems at UL.',
   ],
   principle:
     'I care about fair evaluation: equal budgets, tuned baselines and clear metrics. In my own experiments, several published methods did not beat a well-tuned baseline, and that shapes how I design, review and report every study.',
@@ -74,8 +74,8 @@ export const expertise = [
     text: 'Advising organisations on where agents and LLMs pay off: build-or-adapt decisions, model and vendor choice, cost and latency trade-offs, and release criteria.',
   },
   {
-    title: 'Enterprise RAG & knowledge systems',
-    text: 'Retrieval over an organisation’s documents, databases and knowledge graphs, with hybrid search, re-ranking and answers that cite their sources.',
+    title: 'Enterprise RAG & text-to-SQL',
+    text: 'Agents that query an organisation’s databases, documents and knowledge graphs: text-to-SQL at warehouse scale, hybrid search, re-ranking and answers that cite their sources.',
   },
   {
     title: 'Technical leadership',
@@ -94,7 +94,7 @@ export const expertise = [
 // Technical toolkit, grouped. Shown near the top of the CV.
 export const toolkit = [
   { group: 'Agentic & LLM', items: 'LangGraph, LangChain, multi-agent orchestration, tool calling, structured outputs, guardrails' },
-  { group: 'Retrieval', items: 'RAG, GraphRAG, hybrid search (BM25 + dense), re-rankers, vector databases' },
+  { group: 'Retrieval & data', items: 'Text-to-SQL, RAG, GraphRAG, knowledge graphs, hybrid search (BM25 + dense), re-rankers, vector databases' },
   { group: 'Models & training', items: 'PyTorch, Hugging Face, PEFT / LoRA, SFT, DPO, RLHF, vLLM' },
-  { group: 'Engineering & data', items: 'Python, SQL, FastAPI, Docker, MLflow, Git' },
+  { group: 'Engineering', items: 'Python, SQL Server and MySQL, FastAPI, Docker, MLflow, Git' },
 ];
